@@ -495,7 +495,7 @@
         const namaBank = (d.bankPenerima || "").trim();
         const imgBank = document.getElementById('img-bank-penerima');
         const teksBank = document.getElementById('r-bank');
-        const daftarLogo = { "bca": "LogoBca.svg", "bri": "LogoBRI.svg", "bni": "LogoBNI.svg", "cimb": "LogoCimbNiaga.svg", "cimb niaga": "LogoCimbNiaga.svg", "mandiri": "LogoMandiri.svg", "seabank": "LogoSeaBank.svg" };
+        const daftarLogo = { "bca": "LogoBca.svg", "bri": "LogoBRI.svg", "bni": "LogoBNI.svg", "cimb niaga": "LogoCimbNiaga.svg", "mandiri": "LogoMandiri.svg", "seabank": "LogoSeaBank.svg" };
         const fileLogo = daftarLogo[namaBank.toLowerCase()];
         if (fileLogo) {
             imgBank.style.display = "none"; teksBank.innerText = namaBank; teksBank.style.display = "inline";
