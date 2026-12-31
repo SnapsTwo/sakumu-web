@@ -365,7 +365,8 @@
 
             <div id="area-pembayaran-va">
                 <div class="divider-title">PEMBAYARAN</div>
-                <div class="detail-row"><span class="detail-label">Bank</span><span class="detail-value"><img src="DATA LOGO BANK/LogoCimbNiaga.svg" alt="CIMB Niaga" style="height: 20px;"></span></div>
+                <div class="detail-row"><span class="detail-label">Bank</span><span class="detail-value"><img src="LogoCimbNiaga.svg" alt="CIMB Niaga" style="height: 18px; vertical-align: middle; margin-right: 6px;">
+
                 <div class="detail-row">
                     <span class="detail-label">Tagihan yang harus dibayar</span>
                     <span class="detail-value total-tagihan" id="r-tagihan"></span>
@@ -493,17 +494,39 @@
         nomorVATersimpan = d.nomorVAAsli;
 
         const namaBank = (d.bankPenerima || "").trim();
-        const imgBank = document.getElementById('img-bank-penerima');
-        const teksBank = document.getElementById('r-bank');
-        const daftarLogo = { "bca": "LogoBca.svg", "bri": "LogoBRI.svg", "bni": "LogoBNI.svg", "cimb niaga": "LogoCimbNiaga.svg", "mandiri": "LogoMandiri.svg", "seabank": "LogoSeaBank.svg" };
-        const fileLogo = daftarLogo[namaBank.toLowerCase()];
-        if (fileLogo) {
-            imgBank.style.display = "none"; teksBank.innerText = namaBank; teksBank.style.display = "inline";
-            imgBank.onload = function() { imgBank.style.display = "block"; teksBank.style.display = "none"; };
-            imgBank.src = "DATA LOGO BANK/" + fileLogo;
-        } else {
-            imgBank.style.display = "none"; teksBank.innerText = namaBank; teksBank.style.display = "inline";
-        }
+const imgBank = document.getElementById('img-bank-penerima');
+const teksBank = document.getElementById('r-bank');
+
+const daftarLogo = {
+    "bca": "LogoBca.svg",
+    "bni": "LogoBNI.svg",
+    "bsi": "LogoBsi.svg",
+    "cimb niaga": "LogoCimbNiaga.svg",
+    "cimb": "LogoCimbNiaga.svg",
+    "mandiri": "LogoMandiri.svg",
+    "seabank": "LogoSeaBank.svg"
+};
+
+const fileLogo = daftarLogo[namaBank.toLowerCase()];
+
+if (fileLogo) {
+    teksBank.style.display = "none";
+    imgBank.onload = function() {
+        imgBank.style.display = "block";
+        teksBank.style.display = "none";
+    };
+    imgBank.onerror = function() {
+        imgBank.style.display = "none";
+        teksBank.innerText = namaBank;
+        teksBank.style.display = "inline";
+    };
+    imgBank.src = fileLogo; // <-- Langsung panggil fileLogo tanpa "LOGO DATA BANK/"
+} else {
+    imgBank.style.display = "none";
+    teksBank.innerText = namaBank;
+    teksBank.style.display = "inline";
+}
+
 
         const elStatus = document.getElementById('r-status-bayar');
         const elBadge = document.getElementById('badge-status-pinjaman');
