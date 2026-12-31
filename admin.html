@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SakuMU</title>
+          
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #fdf2f2; padding: 16px; display: flex; flex-direction: column; align-items: center; min-height: 100vh; color: #1f2937; }
+        .container { width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 16px; }
+        .header-box { background: linear-gradient(135deg, #d32f2f, #9a0007); color: #fff; padding: 20px; border-radius: 14px; text-align: center; box-shadow: 0 4px 12px rgba(211, 47, 47, 0.25); }
+        .header-brand { display: flex; align-items: center; justify-content: center; gap: 10px; }
+        .header-logo { width: 38px; height: 38px; object-fit: contain; background: #fff; border-radius: 8px; padding: 3px; }
+        .header-title { font-size: 24px; font-weight: 800; }
+        .header-sub { font-size: 12px; color: #ffebee; margin-top: 6px; }
+        .card { background: #fff; border-radius: 14px; padding: 20px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05); border: 1px solid #f3e8e8; }
+        #halaman-utama-nasabah, #card-rincian, #area-pembayaran-va { display: none; animation: fadeIn 0.3s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .section-title { font-size: 17px; font-weight: 800; color: #111827; margin-bottom: 14px; padding-bottom: 10px; border-bottom: 2px solid #fdecea; text-align: center; }
+        .form-group { margin-bottom: 14px; }
+        .form-group label { display: block; font-size: 12px; font-weight: 700; color: #6b7280; margin-bottom: 6px; text-transform: uppercase; }
+        .form-control { width: 100%; padding: 12px; font-size: 14px; border: 1px solid #e5e7eb; border-radius: 8px; background: #f9fafb; color: #111827; font-weight: 600; pointer-events: none; user-select: none; outline: none; }
+        .input-login { width: 100%; padding: 14px; font-size: 15px; border: 2px solid #e5e7eb; border-radius: 10px; background: #ffffff; color: #111827; font-weight: 600; text-align: center; outline: none; }
+        .input-login:focus { border-color: #d32f2f; }
+        .btn-primary { width: 100%; padding: 14px; background: linear-gradient(135deg, #d32f2f, #b71c1c); color: #fff; border: none; border-radius: 10px; font-size: 14px; font-weight: 700; cursor: pointer; text-transform: uppercase; margin-top: 6px; box-shadow: 0 3px 8px rgba(211, 47, 47, 0.25); }
+        .detail-row { display: flex; justify-content: space-between; align-items: center; padding: 10px 0; border-bottom: 1px dashed #e5e7eb; font-size: 14px; }
+        .detail-row:last-of-type { border-bottom: none; }
+        .detail-label { color: #6b7280; }
+        .detail-value { font-weight: 600; color: #111827; text-align: right; }
+        .total-tagihan { color: #d32f2f; font-size: 16px; font-weight: 800; }
+        .divider-title { text-align: center; font-weight: 800; color: #000000; margin: 18px 0 10px; font-size: 16px; letter-spacing: 1px; }
+        .va-box { background: #fff8cc; border: 1px solid #f6e05e; border-radius: 10px; padding: 16px; text-align: center; margin-top: 14px; }
+        .va-bank { font-size: 12px; color: #744210; margin-bottom: 8px; font-weight: 600; }
+        .btn-copy { background: #f5b400; color: #1a202c; border: none; padding: 9px 22px; border-radius: 6px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        .btn-red-solid { width: 100%; min-height: 46px; padding: 10px 8px; background: #d32f2f; color: #fff; border: none; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; }
+        /* Animasi Membal Halus Saat Tombol Disentuh / Ditekan */
+        button, .btn-primary, .btn-copy, a[download] {
+            transition: transform 0.15s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+        }
+        button:active, .btn-primary:active, .btn-copy:active, a[download]:active {
+            transform: scale(0.95);
+        }
+
+        /* Animasi Denyut Cahaya Merah pada Tombol Utama */
+        @keyframes denyutMerah {
+            0% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0.45); }
+            70% { box-shadow: 0 0 0 10px rgba(211, 47, 47, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(211, 47, 47, 0); }
+        }
+        .btn-primary {
+            animation: denyutMerah 2s infinite;
+        }
+        .card {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 22px 20px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04), 0 1px 3px rgba(0, 0, 0, 0.03);
+            border: 1px solid #eceff1;
+            border-top: 4px solid #d32f2f;
+        }
+
+        .detail-row {
+            padding: 12px 0;
+            border-bottom: 1px solid #f3f4f6;
+        }
+
+        #kotak-cs, #kotak-ketentuan, #kotak-cara-bayar {
+            border-top: 4px solid #374151;
+        }
+
+    </style>
+</head>
+<body>
+
+<script>    
+     // =========================================================================
+    // === PUSAT EDIT DATA 10 NASABAH (UBAH DATA MASING-MASING DI SINI) ===
+    // =========================================================================
+    const DATABASE_NASABAH = {
+        
+        // --- NASABAH 1 ---
+        "081235614244": {
+            nama: "NOPARI ISKANDAR",
+            nikKTP: "3204330512850005",
+            alamat: "KP.ANDIR RT004 RW007 KEL:CITAMAN KEC:NAGREG",
+            noWhatsapp: "081235614244",
+            tenor: "7 Hari",
+            tagihan: "Rp 1,000,000",
+            namaRekening: "NOPARI ISKANDAR",
+            nomorRekening: "2106379867",
+            bankPenerima: "BNI",
+            tanggalPencairan: "2026-12-23 14:42:03 WIB",
+            jumlahTerkirim: "Rp 660.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185402"
+        },
+
+        // --- NASABAH 2 ---
+        "081361111550": {
+            nama: "YODI AL MANAWI",
+            nikKTP: "1174023006910006",
+            alamat: "JLN SUDIRMAN LINGKUNGAN I JEUMPA NO 53 RT000 RW000 KEL:MATANG SEULIMENG KEC:LANGSA BARATT",
+            noWhatsapp: "081361111550",
+            tenor: "7 Hari",
+            tagihan: "Rp 1.000.000",
+            namaRekening: "YODI AL MANAWI",
+            nomorRekening: "1057641742",
+            bankPenerima: "BSI",
+            tanggalPencairan: "2026-12-23 14:07:02 WIB",
+            jumlahTerkirim: "Rp 660.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185403"
+        },
+
+        // --- NASABAH 3 ---
+        "085711223344": {
+            nama: "SITI AMINAH",
+            nikKTP: "3174056789010003",
+            alamat: "JL. SUDIRMAN KAV 25 JAKARTA SELATAN",
+            noWhatsapp: "0857-1122-3344",
+            tenor: "7 Hari",
+            tagihan: "Rp 2.000.000",
+            namaRekening: "SITI AMINAH",
+            nomorRekening: "9876543210",
+            bankPenerima: "Mandiri",
+            tanggalPencairan: "23 Des 2026, 14:20:10 WIB",
+            jumlahTerkirim: "Rp 1.320.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185404"
+        },
+
+        // --- NASABAH 4 ---
+        "087855667788": {
+            nama: "ANDI WIJAYA",
+            nikKTP: "3578091122330004",
+            alamat: "JL. AHMAD YANI NO. 45 SURABAYA",
+            noWhatsapp: "0878-5566-7788",
+            tenor: "7 Hari",
+            tagihan: "Rp 1.200.000",
+            namaRekening: "ANDI WIJAYA",
+            nomorRekening: "4567890123",
+            bankPenerima: "CIMB Niaga",
+            tanggalPencairan: "24 Des 2026, 09:05:33 WIB",
+            jumlahTerkirim: "Rp 800.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185405"
+        },
+
+        // --- NASABAH 5 ---
+        "082199887766": {
+            nama: "DEWI LESTARI",
+            nikKTP: "3273014455660005",
+            alamat: "JL. ASIA AFRIKA NO. 88 BANDUNG",
+            noWhatsapp: "0821-9988-7766",
+            tenor: "7 Hari",
+            tagihan: "Rp 1.000.000",
+            namaRekening: "DEWI LESTARI",
+            nomorRekening: "9012345678",
+            bankPenerima: "SeaBank",
+            tanggalPencairan: "25 Des 2026, 16:40:12 WIB",
+            jumlahTerkirim: "Rp 660.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185406"
+        },
+
+        // --- NASABAH 6 ---
+        "085233445566": {
+            nama: "REZA PRATAMA",
+            nikKTP: "3374027788990006",
+            alamat: "JL. PEMUDA NO. 12 SEMARANG",
+            noWhatsapp: "0852-3344-5566",
+            tenor: "7 Hari",
+            tagihan: "Rp 2.500.000",
+            namaRekening: "REZA PRATAMA",
+            nomorRekening: "3216549870",
+            bankPenerima: "BCA",
+            tanggalPencairan: "26 Des 2026, 11:30:45 WIB",
+            jumlahTerkirim: "Rp 1.650.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185407"
+        },
+
+        // --- NASABAH 7 ---
+        "081944556677": {
+            nama: "RINA KUSUMA",
+            nikKTP: "3471031231230007",
+            alamat: "JL. MALIOBORO NO. 50 YOGYAKARTA",
+            noWhatsapp: "0819-4455-6677",
+            tenor: "7 Hari",
+            tagihan: "Rp 1.500.000",
+            namaRekening: "RINA KUSUMA",
+            nomorRekening: "6549873210",
+            bankPenerima: "BNI",
+            tanggalPencairan: "27 Des 2026, 13:10:20 WIB",
+            jumlahTerkirim: "Rp 1.000.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185408"
+        },
+
+        // --- NASABAH 8 ---
+        "089677889900": {
+            nama: "HENDRA GUNAWAN",
+            nikKTP: "1271044564560008",
+            alamat: "JL. GATOT SUBROTO NO. 19 MEDAN",
+            noWhatsapp: "0896-7788-9900",
+            tenor: "7 Hari",
+            tagihan: "Rp 3.000.000",
+            namaRekening: "HENDRA GUNAWAN",
+            nomorRekening: "7890123456",
+            bankPenerima: "Mandiri",
+            tanggalPencairan: "28 Des 2026, 15:55:00 WIB",
+            jumlahTerkirim: "Rp 2.000.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185409"
+        },
+
+        // --- NASABAH 9 ---
+        "083811223355": {
+            nama: "NURUL HIDAYAH",
+            nikKTP: "7371057897890009",
+            alamat: "JL. PETTARANI NO. 77 MAKASSAR",
+            noWhatsapp: "0838-1122-3355",
+            tenor: "7 Hari",
+            tagihan: "Rp 1.000.000",
+            namaRekening: "NURUL HIDAYAH",
+            nomorRekening: "2345678901",
+            bankPenerima: "SeaBank",
+            tanggalPencairan: "29 Des 2026, 08:25:18 WIB",
+            jumlahTerkirim: "Rp 660.000",
+            statusPembayaran: "Belum Terbayar",
+            nomorVAAsli: "7939087874185410"
+        },
+
+        // --- NASABAH 10 ---
+        "085866778899": {
+            nama: "FAJAR NUGROHO",
+            nikKTP: "5171063213210010",
+            alamat: "JL. TEUKU UMAR NO. 33 DENPASAR",
+            noWhatsapp: "0858-6677-8899",
+            tenor: "7 Hari",
+            tagihan: "Rp 1.800.000",
+            namaRekening: "FAJAR NUGROHO",
+            nomorRekening: "5678901234",
+            bankPenerima: "MANDIRI",
+            tanggalPencairan: "30 Des 2026, 09:10:00 WIB",
+            jumlahTerkirim: "Rp 1.200.000",
+            statusPembayaran: "Sudah Terbayar",
+            nomorVAAsli: "7939087874185411"
+        }
+
+    };
+    // =========================================================================
+</script>
+<div class="container">
+    <div class="header-box">
+        <div class="header-brand">
+            <img src="DATA APLIKASI/logo.png" alt="Logo" class="header-logo">
+            <h1 class="header-title">Saku<span style="color: #ffd54f;">MU</span></h1>
+        </div>
+        <p class="header-sub">Solusi Dana Cepat, Aman &amp; Terpercaya</p>
+    </div>
+
+    <div class="card" id="halaman-login">
+        <div class="section-title">&#128269; Cek Tagihan &amp; Bukti Pencairan</div>
+                <p style="font-size: 13px; color: #4b5563; text-align: center; margin-bottom: 14px; line-height: 1.5;">
+            Silakan masukkan <b>Nomor Telepon</b> yang terdaftar pada aplikasi <b style="color: #111827;">Saku<span style="color: #d32f2f;">MU</span></b> untuk mengakses rincian pinjaman dan kode pembayaran Anda.
+        </p>
+        <div class="form-group">
+            <input type="tel" id="input-cari-id" class="input-login" placeholder="Contoh: 081234567890">
+        </div>
+        <button type="button" class="btn-primary" onclick="cariDataNasabah()">
+            MASUK &amp; CEK DATA
+        </button>
+        <div id="pesan-error" style="display: none; margin-top: 12px; padding: 10px; background: #fdecea; color: #d32f2f; border-radius: 8px; font-size: 12px; font-weight: 600; text-align: center;"></div>
+    </div>
+
+
+   <div < id="halaman-utama-nasabah" style="display: none; flex-direction: column; gap: 16px;">
+        <div class="card">
+            <div class="section-title">Rincian Pinjaman</div>
+            <div style="display: flex; justify-content: center; margin-bottom: 14px;">
+            <span id="badge-status-pinjaman" style="padding: 5px 14px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;">
+                    STATUS: MENUNGGU PELUNASAN
+            </span>
+            </div>
+            <div class="form-group"><label>Nama</label><input type="text" id="f-nama" class="form-control" readonly></div>
+            <div class="form-group"><label>NIK E-KTP</label><input type="text" id="f-nik" class="form-control" readonly></div>
+            <div class="form-group"><label>Alamat</label><input type="text" id="f-alamat" class="form-control" readonly></div>
+            <div class="form-group"><label>No Telephone / WhatsApp</label><input type="text" id="f-wa" class="form-control" readonly></div>
+            <div class="form-group"><label>Tenor Pinjaman</label><input type="text" id="f-tenor" class="form-control" readonly></div>
+            <div class="form-group"><label>Tagihan</label><input type="text" id="f-tagihan" class="form-control" readonly></div>
+
+            <button class="btn-primary" onclick="tampilkanRincian()">LIHAT BUKTI PENCAIRAN</button>
+        </div>
+
+      <div class="card" id="card-rincian">
+            <div class="section-title">Bukti Pencairan</div>
+            <div class="detail-row"><span class="detail-label">Nama Rekening</span><span class="detail-value" id="r-nama-rek"></span></div>
+            <div class="detail-row"><span class="detail-label">Nomor Rekening</span><span class="detail-value" id="r-no-rek"></span></div>
+            <div class="detail-row">
+                <span class="detail-label">Bank Penerima</span>
+                <span class="detail-value" style="display: flex; align-items: center; justify-content: flex-end;">
+                    <img id="img-bank-penerima" alt="" style="height: 20px; width: auto; object-fit: contain; display: none;">
+                    <span id="r-bank"></span>
+                </span>
+            </div>
+            <div class="detail-row"><span class="detail-label">Tanggal Pencairan</span><span class="detail-value" id="r-tgl"></span></div>
+            <div class="detail-row">
+                <span class="detail-label">Status Pencairan</span>
+                <span style="background-color: #dcfce7; color: #15803d; border: 1px solid #22c55e; padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;">
+                    &#10004; BERHASIL TERKIRIM
+                </span>
+            </div>
+
+            <div class="detail-row"><span class="detail-label">Jumlah Terkirim</span><span class="detail-value" id="r-terkirim"></span></div>
+            <button type="button" onclick="tampilkanVA()" class="btn-primary" style="margin-top: 16px;">&#128179; KODE PEMBAYARAN</button>
+
+                        <div id="area-pembayaran-va">
+                <div class="divider-title">PEMBAYARAN</div>
+                
+                <!-- 1. Bank Tujuan -->
+                <div class="detail-row">
+                    <span class="detail-label">Bank</span>
+                    <span class="detail-value"><img src="DATA LOGO BANK/LogoCimbNiaga.svg" alt="CIMB Niaga" style="height: 20px;"></span>
+                </div>
+
+                <!-- 2. Tagihan yang harus dibayar (Tepat di bawah Bank) -->
+                <div class="detail-row">
+                    <span class="detail-label">Tagihan yang harus dibayar</span>
+                    <span class="detail-value total-tagihan" id="r-tagihan"></span>
+                </div>
+
+                <!-- 3. Status Pembayaran -->
+                <div class="detail-row">
+                    <span class="detail-label">Status Pembayaran</span>
+                    <span id="r-status-bayar" style="padding: 4px 12px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.5px;"></span>
+                </div>
+
+                                <div class="va-box" id="kotak-va-aktif">
+                    <div class="va-bank">Nomor Virtual Account (CIMB Niaga)</div>
+                    <div id="teks-va-tampil" style="font-size: 18px; font-weight: 800; color: #744210; letter-spacing: 1.5px; margin-bottom: 12px;">
+                        •••• •••• •••• ••••
+                    </div>
+                    <div style="display: flex; gap: 8px; justify-content: center;">
+                        <button type="button" onclick="toggleLihatVA()" id="btn-lihat-va" style="background: #ffffff; color: #744210; border: 1px solid #d69e2e; padding: 9px 14px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer;">
+                            Lihat Nomor
+                        </button>
+                        <button type="button" class="btn-copy" onclick="salinVA()">
+                            Salin Kode VA
+                        </button>
+                    </div>
+                </div>
+
+                        <div id="kotak-lunas" style="display: none; background: #dcfce7; border: 1px solid #22c55e; border-radius: 10px; padding: 16px; text-align: center; margin-top: 14px;">
+                    <div style="font-size: 13px; font-weight: 800; color: #15803d; letter-spacing: 0.5px; margin-bottom: 6px;">
+                        &#9989; STATUS PELUNASAN: TERKONFIRMASI
+                    </div>
+                    <div style="font-size: 12px; color: #166534; line-height: 1.55;">
+                        Dana pelunasan Anda telah Terupdate. Halaman ini berlaku sebagai bukti sah penyelesaian tagihan pinjaman Anda.
+                    </div>
+                </div>
+
+
+    </div>
+
+        <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 22px;">
+        <a href="DATA APLIKASI/SakuMu.apk" download="SakuMu.apk" style="padding: 12px 8px; background: #fff; color: #d32f2f; border: 2px solid #d32f2f; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; text-decoration: none; display: flex; align-items: center; justify-content: center; gap: 5px; text-align: center;">
+            &#128242; Unduh Aplikasi (APK)
+        </a>
+
+        <button type="button" onclick="bukaPanelBawah('kotak-cs')" style="padding: 12px 8px; background: #fff; color: #d32f2f; border: 2px solid #d32f2f; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            &#128222; Layanan &amp; Bantuan
+        </button>
+
+        <button type="button" onclick="bukaPanelBawah('kotak-ketentuan')" style="padding: 12px 8px; background: #fff; color: #d32f2f; border: 2px solid #d32f2f; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            &#128220; Ketentuan &amp; Kebijakan
+        </button>
+
+        <button type="button" onclick="bukaPanelBawah('kotak-cara-bayar')" style="padding: 12px 8px; background: #fff; color: #d32f2f; border: 2px solid #d32f2f; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer;">
+            &#128179; Cara Pembayaran
+        </button>
+    </div>
+
+
+    <div class="card panel-bawah" id="kotak-cs" style="display: none;">
+        <div style="font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 12px; text-align: center; border-bottom: 2px solid #fdecea; padding-bottom: 10px;">&#128222; Layanan &amp; Bantuan</div>
+        <div style="margin-bottom: 12px;">
+            <div style="font-size: 11px; font-weight: 700; color: #6b7280; margin-bottom: 4px;">EMAIL RESMI:</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #f9fafb; padding: 10px 12px; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <a id="cs-email" href="mailto:cs@sakumu.co.id" style="font-size: 13px; font-weight: 600; color: #d32f2f; text-decoration: none;">cs@sakumu.co.id</a>
+                <button type="button" onclick="salinTeks('cs-email', 'Email')" style="background: #e5e7eb; border: none; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">Salin</button>
+            </div>
+        </div>
+        <div>
+            <div style="font-size: 11px; font-weight: 700; color: #6b7280; margin-bottom: 4px;">NO. TELEPON / CALL CENTER:</div>
+            <div style="display: flex; justify-content: space-between; align-items: center; background: #f9fafb; padding: 10px 12px; border-radius: 8px; border: 1px solid #e5e7eb;">
+                <a id="cs-telp" href="tel:081234567890" style="font-size: 13px; font-weight: 600; color: #1e8e3e; text-decoration: none;">0812-3456-7890</a>
+                <button type="button" onclick="salinTeks('cs-telp', 'Nomor Telepon')" style="background: #e5e7eb; border: none; padding: 5px 12px; border-radius: 6px; font-size: 11px; font-weight: 700; cursor: pointer;">Salin</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="card panel-bawah" id="kotak-ketentuan" style="display: none;">
+        <div style="font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 10px; text-align: center; border-bottom: 2px solid #fdecea; padding-bottom: 8px;">&#128220; Ketentuan &amp; Kebijakan</div>
+        <p style="font-size: 13px; color: #4b5563; line-height: 1.6;">• Pembayaran wajib dilakukan sebelum tanggal jatuh tempo yang tertera.<br>• Gunakan hanya kode Virtual Account resmi yang tercantum pada halaman ini.<br>• Simpan bukti transfer yang sah hingga status pembayaran diperbarui.</p>
+    </div>
+
+    <div class="card panel-bawah" id="kotak-cara-bayar" style="display: none;">
+        <div style="font-size: 15px; font-weight: 800; color: #111827; margin-bottom: 10px; text-align: center; border-bottom: 2px solid #fdecea; padding-bottom: 8px;">&#128179; Cara Melakukan Pembayaran</div>
+        <p style="font-size: 13px; color: #4b5563; line-height: 1.6;">
+            1. Klik tombol <b>Kode Pembayaran</b> dan tekan <b>Salin Kode</b>.<br>
+            2. Buka aplikasi Mobile Banking / ATM / E-Wallet Anda.<br>
+            3. Pilih menu <b>Transfer Antar Bank</b>, lalu pilih <b>CIMB Niaga</b>, lalu tempel kode pembayaran yang telah disalin.<br>
+            4. Pilih layanan <b>Transfer Online (Realtime)</b>, masukkan nominal jumlah tagihan Anda, lalu konfirmasi pembayaran.
+        </p>
+    </div>
+            <div style="text-align: center; padding: 14px 10px 6px; color: #6b7280; font-size: 11px; line-height: 1.6;">
+        <div style="font-weight: 700; color: #374151; margin-bottom: 4px;">&#128274; Koneksi Terenkripsi &amp; Aman (256-Bit SSL)</div>
+        <div>Layanan Pelanggan Operasional: Senin – Minggu (08.00 – 21.00 WIB)</div>
+        <div style="margin-top: 6px; color: #9ca3af;">&copy; 2026 SakuMU Digital Indonesia. Hak Cipta Dilindungi.</div>
+    </div>
+</div>
+
+<script>
+    let nomorVATersimpan = "";
+
+    function cariDataNasabah() {
+        const input = document.getElementById('input-cari-id').value.trim().toUpperCase();
+        const pesanError = document.getElementById('pesan-error');
+
+        if (!input) {
+            pesanError.innerText = "Silakan masukkan Nomor Telepon Anda.";
+            pesanError.style.display = "block";
+            return;
+        }
+
+        const d = DATABASE_NASABAH[input];
+
+        if (d) {
+            pesanError.style.display = "none";
+            document.getElementById('f-nama').value = d.nama;
+            document.getElementById('f-nik').value = d.nikKTP;
+            document.getElementById('f-alamat').value = d.alamat;
+            document.getElementById('f-wa').value = d.noWhatsapp;
+            document.getElementById('f-tenor').value = d.tenor;
+            document.getElementById('f-tagihan').value = d.tagihan;
+
+            document.getElementById('r-nama-rek').innerText = d.namaRekening;
+            document.getElementById('r-no-rek').innerText = d.nomorRekening;
+            document.getElementById('r-tgl').innerText = d.tanggalPencairan;
+            document.getElementById('r-terkirim').innerText = d.jumlahTerkirim;
+            document.getElementById('r-tagihan').innerText = d.tagihan;
+            nomorVATersimpan = d.nomorVAAsli;
+
+            const namaBank = (d.bankPenerima || "").trim();
+            const imgBank = document.getElementById('img-bank-penerima');
+            const teksBank = document.getElementById('r-bank');
+
+            const daftarLogo = {
+                "bca": "LogoBca.svg",
+                "bri": "LogoBRI.svg",
+                "bni": "LogoBNI.svg",
+                "cimb": "LogoCimbNiaga.svg",
+                "cimb niaga": "LogoCimbNiaga.svg",
+                "mandiri": "LogoMandiri.svg",
+                "seabank": "LogoSeaBank.svg",
+                "bsi": "LogoBsi.svg"
+            };
+
+            const fileLogo = daftarLogo[namaBank.toLowerCase()];
+
+            if (fileLogo) {
+                imgBank.style.display = "none";
+                teksBank.innerText = namaBank;
+                teksBank.style.display = "inline";
+
+                imgBank.onload = function() {
+                    imgBank.style.display = "block";
+                    teksBank.style.display = "none";
+                };
+                imgBank.src = "DATA LOGO BANK/" + fileLogo;
+            } else {
+                imgBank.style.display = "none";
+                teksBank.innerText = namaBank;
+                teksBank.style.display = "inline";
+            }
+
+
+            const elStatus = document.getElementById('r-status-bayar');
+            const elBadge = document.getElementById('badge-status-pinjaman');
+            const sudahLunas = d.statusPembayaran.toLowerCase().includes("sudah") || d.statusPembayaran.toLowerCase().includes("lunas");
+
+            elStatus.innerText = d.statusPembayaran;
+
+            if (sudahLunas) {
+                elStatus.style.backgroundColor = "#dcfce7";
+                elStatus.style.color = "#15803d";
+                elStatus.style.border = "1px solid #22c55e";
+
+                elBadge.innerText = "STATUS: LUNAS / TERBAYAR";
+                elBadge.style.backgroundColor = "#dcfce7";
+                elBadge.style.color = "#15803d";
+                elBadge.style.border = "1px solid #22c55e";
+
+                // 2 BARIS WAJIB INI UNTUK MENYEMBUNYIKAN VA:
+                document.getElementById('kotak-va-aktif').style.display = "none";
+                document.getElementById('kotak-lunas').style.display = "block";
+            } else {
+                elStatus.style.backgroundColor = "#fef3c7";
+                elStatus.style.color = "#b45309";
+                elStatus.style.border = "1px solid #f59e0b";
+
+                elBadge.innerText = "STATUS: MENUNGGU PELUNASAN";
+                elBadge.style.backgroundColor = "#fef3c7";
+                elBadge.style.color = "#b45309";
+                elBadge.style.border = "1px solid #f59e0b";
+
+                document.getElementById('kotak-va-aktif').style.display = "block";
+                document.getElementById('kotak-lunas').style.display = "none";
+            }
+                      document.getElementById('halaman-login').style.display = "none";
+            document.getElementById('halaman-utama-nasabah').style.display = "flex";
+        } else {
+            pesanError.innerText = "Data tidak ditemukan. Periksa kembali Kode Pesanan Anda.";
+            pesanError.style.display = "block";
+        }
+    }
+
+    function tampilkanRincian() {
+        const card = document.getElementById('card-rincian');
+        card.style.display = 'block';
+        card.scrollIntoView({ behavior: 'smooth' });
+    }
+    function tampilkanVA() {
+        const areaVA = document.getElementById('area-pembayaran-va');
+        areaVA.style.display = 'block';
+        areaVA.scrollIntoView({ behavior: 'smooth' });
+    }
+    function salinVA() {
+        navigator.clipboard.writeText(nomorVATersimpan.replace(/\s+/g, '')).then(function() {
+            alert("Kode pembayaran berhasil disalin!");
+        });
+    }
+      let vaTerlihat = false;
+    function toggleLihatVA() {
+        const elTeks = document.getElementById('teks-va-tampil');
+        const btnLihat = document.getElementById('btn-lihat-va');
+        vaTerlihat = !vaTerlihat;
+        if (vaTerlihat) {
+            elTeks.innerText = nomorVATersimpan.replace(/(.{4})/g, '$1 ').trim();
+            btnLihat.innerText = "Sembunyikan";
+        } else {
+            elTeks.innerText = "•••• •••• •••• ••••";
+            btnLihat.innerText = "Lihat Nomor";
+        }
+    }
+    function bukaPanelBawah(targetId) {
+        const semuaPanel = document.querySelectorAll('.panel-bawah');
+        const target = document.getElementById(targetId);
+        const sedangTerbuka = (target.style.display === 'block');
+        semuaPanel.forEach(function(p) { p.style.display = 'none'; });
+        if (!sedangTerbuka) {
+            target.style.display = 'block';
+            target.scrollIntoView({ behavior: 'smooth' });
+        }
+    }
+    function salinTeks(id, label) {
+        const teks = document.getElementById(id).innerText;
+        navigator.clipboard.writeText(teks).then(function() {
+            alert(label + " berhasil disalin: " + teks);
+        });
+    }
+</script>
+
+</body>
+</html>

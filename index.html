@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SakuMU - Pinjaman Daring - Aplikasi di Google Play</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+        body { background-color: #ffffff; color: #202124; display: flex; justify-content: center; }
+        .store-container { width: 100%; max-width: 480px; background: #ffffff; min-height: 100vh; padding-bottom: 30px; }
+
+        /* Top Bar Navigasi */
+        .top-nav { display: flex; justify-content: space-between; align-items: center; padding: 14px 18px; position: sticky; top: 0; background: #ffffff; z-index: 10; }
+        .nav-btn { background: none; border: none; color: #5f6368; cursor: pointer; display: flex; align-items: center; text-decoration: none; }
+        .nav-right { display: flex; align-items: center; gap: 18px; }
+
+        /* Header Aplikasi */
+        .app-header { display: flex; align-items: flex-start; gap: 18px; padding: 6px 20px 20px; }
+        .app-icon { width: 72px; height: 72px; border-radius: 16px; object-fit: contain; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.1); padding: 6px; border: 1px solid #f1f3f4; flex-shrink: 0; }
+        .app-title { font-size: 23px; font-weight: 600; color: #202124; line-height: 1.25; }
+        .app-dev { font-size: 14px; font-weight: 600; color: #0b57d0; margin-top: 4px; }
+        .app-sub { font-size: 12px; color: #5f6368; margin-top: 2px; }
+
+        /* Baris Statistik Horizontal */
+        .stats-scroll { display: flex; align-items: center; padding: 4px 10px 20px; overflow-x: auto; }
+        .stat-col { flex: 1; min-width: 82px; text-align: center; border-right: 1px solid #e8eaed; padding: 0 6px; }
+        .stat-col:last-child { border-right: none; }
+        .stat-val { font-size: 14px; font-weight: 600; color: #202124; display: flex; align-items: center; justify-content: center; gap: 3px; height: 22px; }
+        .stat-lbl { font-size: 11px; color: #5f6368; margin-top: 3px; white-space: nowrap; }
+        .age-badge { border: 1.5px solid #202124; font-size: 10px; font-weight: 700; padding: 1px 4px; border-radius: 3px; line-height: 1; }
+
+        /* Tombol Instal Biru Kapsul */
+        .install-wrap { padding: 0 20px 22px; }
+        .btn-install-blue { display: flex; align-items: center; justify-content: center; width: 100%; height: 42px; background-color: #0b57d0; color: #ffffff; text-decoration: none; font-size: 14px; font-weight: 600; border-radius: 21px; transition: background-color 0.2s, transform 0.1s; }
+        .btn-install-blue:active { background-color: #0842a0; transform: scale(0.98); }
+
+        /* Galeri Banner Promo Geser Samping */
+        .promo-gallery { display: flex; gap: 12px; padding: 0 20px 24px; overflow-x: auto; scrollbar-width: none; }
+        .promo-gallery::-webkit-scrollbar { display: none; }
+        .promo-card { flex-shrink: 0; width: 270px; height: 152px; border-radius: 12px; background: linear-gradient(135deg, #d32f2f, #8e0000); color: #ffffff; padding: 18px; display: flex; flex-direction: column; justify-content: space-between; position: relative; overflow: hidden; box-shadow: 0 2px 8px rgba(0,0,0,0.12); }
+        .promo-card.alt { width: 160px; background: linear-gradient(135deg, #b71c1c, #4a0000); }
+        .promo-tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; opacity: 0.9; }
+        .promo-big { font-size: 20px; font-weight: 800; line-height: 1.2; }
+        .promo-small { font-size: 11px; color: #ffebee; }
+
+        /* Bagian Tentang Aplikasi & Rating */
+        .section { padding: 8px 20px 22px; }
+        .sec-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+        .sec-title { font-size: 18px; font-weight: 600; color: #202124; }
+        .sec-desc { font-size: 14px; color: #5f6368; line-height: 1.5; margin-bottom: 16px; }
+        .chips-row { display: flex; gap: 10px; flex-wrap: wrap; }
+        .chip { padding: 6px 14px; border: 1px solid #dadce0; border-radius: 8px; font-size: 13px; font-weight: 500; color: #5f6368; }
+        .rating-note { font-size: 12px; color: #5f6368; line-height: 1.45; margin-bottom: 18px; }
+        .rating-grid { display: flex; align-items: center; gap: 22px; }
+        .rating-score { font-size: 48px; font-weight: 500; color: #202124; line-height: 1; }
+        .rating-stars { color: #0b57d0; font-size: 14px; margin: 6px 0 4px; letter-spacing: 1px; }
+        .rating-count { font-size: 11px; color: #5f6368; }
+        .bars-col { flex: 1; display: flex; flex-direction: column; gap: 5px; }
+        .bar-row { display: flex; align-items: center; gap: 10px; font-size: 11px; color: #5f6368; }
+        .bar-bg { flex: 1; height: 8px; background: #e8eaed; border-radius: 4px; overflow: hidden; }
+        .bar-fill { height: 100%; background: #0b57d0; border-radius: 4px; }
+    </style>
+</head>
+<body>
+
+<div class="store-container">
+    <div class="top-nav">
+        <a href="index.html" class="nav-btn" title="Kembali">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+        </a>
+        <div class="nav-right">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#5f6368"><path d="M17 3H7c-1.1 0-2 .9-2 2v16l7-3 7 3V5c0-1.1-.9-2-2-2zm0 15l-5-2.18L7 18V5h10v13z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="#5f6368"><path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/></svg>
+        </div>
+    </div>
+
+    <div class="app-header">
+        <img src="logo.png" alt="SakuMU" class="app-icon">
+        <div>
+            <div class="app-title">SakuMU</div>
+            <div class="app-dev">PT SakuMU Digital Indonesia</div>
+            <div class="app-sub">Keuangan</div>
+        </div>
+    </div>
+
+    <div class="stats-scroll">
+        <div class="stat-col">
+            <div class="stat-val">4,8 &#9733;</div>
+            <div class="stat-lbl">120 rb ulasan</div>
+        </div>
+        <div class="stat-col">
+            <div class="stat-val"><span class="age-badge">18+</span></div>
+            <div class="stat-lbl">Rating 18+ &#9432;</div>
+        </div>
+        <div class="stat-col">
+            <div class="stat-val">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="#202124"><path d="M19 9h-4V3H9v6H5l7 7 7-7zM5 18v2h14v-2H5z"/></svg>
+            </div>
+            <div class="stat-lbl">2,5 MB</div>
+        </div>
+        <div class="stat-col">
+            <div class="stat-val">1 jt+</div>
+            <div class="stat-lbl">Download</div>
+        </div>
+    </div>
+
+    <div class="install-wrap">
+        <a href="SakuMu.apk" download="SakuMu.apk" class="btn-install-blue" onclick="mulaiUnduh(this)">
+            Instal
+        </a>
+    </div>
+
+    <div class="promo-gallery">
+        <div class="promo-card">
+            <div class="promo-tag">SAKUMU DIGITAL</div>
+            <div class="promo-big">SOLUSI DANA CEPAT &amp; TRANSPARAN</div>
+            <div class="promo-small">Cek pencairan &amp; tagihan dalam satu genggaman</div>
+        </div>
+        <div class="promo-card alt">
+            <div class="promo-tag">AMAN &amp; MUDAH</div>
+            <div class="promo-big">PROSES KILAT</div>
+            <div class="promo-small">Layanan bantuan 24 jam</div>
+        </div>
+    </div>
+    <div class="section">
+        <div class="sec-header">
+            <div class="sec-title">Tentang aplikasi ini</div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5f6368"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </div>
+        <p class="sec-desc">
+            Pinjaman Daring dan Layanan Informasi Tagihan. Pantau status pencairan, Data, dan Kode Pembayaran secara langsung.
+        </p>
+        <div class="chips-row">
+            <span class="chip">Keuangan</span>
+            <span class="chip">Pinjaman</span>
+        </div>
+    </div>
+
+    <div class="section">
+        <div class="sec-header">
+            <div class="sec-title">Rating dan ulasan</div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="#5f6368"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg>
+        </div>
+        <p class="rating-note">
+            Rating dan ulasan diverifikasi dan berasal dari orang yang menggunakan jenis perangkat yang sama dengan yang Anda gunakan &#9432;
+        </p>
+        <div class="rating-grid">
+            <div>
+                <div class="rating-score">4,8</div>
+                <div class="rating-stars">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+                <div class="rating-count">120.410</div>
+            </div>
+            <div class="bars-col">
+                <div class="bar-row"><span>5</span><div class="bar-bg"><div class="bar-fill" style="width: 88%;"></div></div></div>
+                <div class="bar-row"><span>4</span><div class="bar-bg"><div class="bar-fill" style="width: 8%;"></div></div></div>
+                <div class="bar-row"><span>3</span><div class="bar-bg"><div class="bar-fill" style="width: 2%;"></div></div></div>
+                <div class="bar-row"><span>2</span><div class="bar-bg"><div class="bar-fill" style="width: 1%;"></div></div></div>
+                <div class="bar-row"><span>1</span><div class="bar-bg"><div class="bar-fill" style="width: 1%;"></div></div></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function mulaiUnduh(btn) {
+        btn.innerText = "Mengunduh aplikasi...";
+        setTimeout(function() {
+            btn.innerText = "Instal";
+        }, 4000);
+    }
+</script>
+
+</body>
+</html>
